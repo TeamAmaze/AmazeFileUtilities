@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2021-2024 Arpit Khurana <arpitkh96@gmail.com>, Vishal Nehra <vishalmeham2@gmail.com>,
  * Emmanuel Messulam<emmanuelbendavid@gmail.com>, Raymond Lai <airwave209gt at gmail.com> and Contributors.
+ * Contributions by jordanchua07-glitch<325824524+jordanchua07-glitch@users.noreply.github.com>.
  *
  * This file is part of Amaze File Utilities.
  *
@@ -59,6 +60,7 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.text.InputType
+import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -75,6 +77,7 @@ import android.widget.Toast
 import androidx.annotation.ColorInt
 import androidx.annotation.FloatRange
 import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatEditText
@@ -429,13 +432,25 @@ class Utils {
             context.startActivity(intent)
         }
 
+        private fun deleteSummary(
+            context: Context,
+            @StringRes message: Int,
+            files: List<MediaFileInfo>
+        ): String {
+            val total = files.sumOf { it.longSize }
+            return context.getString(message, files.size, Formatter.formatFileSize(context, total))
+        }
+
         fun buildDeleteSummaryDialog(
             context: Context,
+            files: List<MediaFileInfo>,
             positiveCallback: (deletePermanently: Boolean) -> Unit
         ): AlertDialog.Builder {
             val dialogView: View =
                 LayoutInflater.from(context).inflate(R.layout.dialog_delete_summary, null)
 
+            dialogView.findViewById<TextView>(R.id.dialog_summary).text =
+                deleteSummary(context, R.string.delete_files_temporarily_message, files)
             val checkBox = dialogView.findViewById<CheckBox>(R.id.delete_permanently_checkbox)
             val builder = AlertDialog.Builder(context, R.style.Custom_Dialog_Dark)
             builder
@@ -457,12 +472,13 @@ class Utils {
 
         fun buildDeletePermanentlySummaryDialog(
             context: Context,
+            files: List<MediaFileInfo>,
             positiveCallback: () -> Unit
         ): AlertDialog.Builder {
             val builder = AlertDialog.Builder(context, R.style.Custom_Dialog_Dark)
             builder
                 .setTitle(R.string.delete_files_title)
-                .setMessage(R.string.delete_files_message)
+                .setMessage(deleteSummary(context, R.string.delete_files_message, files))
                 .setPositiveButton(
                     context.resources.getString(R.string.yes)
                 ) { dialog, _ ->
