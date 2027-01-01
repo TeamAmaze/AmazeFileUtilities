@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2021-2024 Arpit Khurana <arpitkh96@gmail.com>, Vishal Nehra <vishalmeham2@gmail.com>,
  * Emmanuel Messulam<emmanuelbendavid@gmail.com>, Raymond Lai <airwave209gt at gmail.com> and Contributors.
+ * Contributions by jordanchua07-glitch<325824524+jordanchua07-glitch@users.noreply.github.com>.
  *
  * This file is part of Amaze File Utilities.
  *
@@ -522,7 +523,7 @@ class ImageViewerFragment : AbstractMediaFragment() {
                             .showProcessingDialog(layoutInflater, "")
                         val progressDialog = progressDialogBuilder.create()
                         val summaryDialogBuilder = Utils
-                            .buildDeleteSummaryDialog(requireContext()) {
+                            .buildDeleteSummaryDialog(requireContext(), toDelete) {
                                 deletePermanently ->
                                 progressDialog.show()
                                 if (deletePermanently) {
@@ -537,22 +538,7 @@ class ImageViewerFragment : AbstractMediaFragment() {
                                         }
                                 }
                             }
-                        val summaryDialog = summaryDialogBuilder.create()
-                        summaryDialog.show()
-                        filesViewModel.getMediaFileListSize(toDelete)
-                            .observe(viewLifecycleOwner) {
-                                sizeRaw ->
-                                if (summaryDialog.isShowing) {
-                                    val size = Formatter.formatFileSize(requireContext(), sizeRaw)
-                                    summaryDialog
-                                        .findViewById<TextView>(R.id.dialog_summary)?.text =
-                                        resources
-                                            .getString(R.string.delete_files_message).format(
-                                                toDelete.size,
-                                                size
-                                            )
-                                }
-                            }
+                        summaryDialogBuilder.show()
                     }
             }
         }

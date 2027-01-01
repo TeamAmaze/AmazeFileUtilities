@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2021-2024 Arpit Khurana <arpitkh96@gmail.com>, Vishal Nehra <vishalmeham2@gmail.com>,
  * Emmanuel Messulam<emmanuelbendavid@gmail.com>, Raymond Lai <airwave209gt at gmail.com> and Contributors.
+ * Contributions by jordanchua07-glitch<325824524+jordanchua07-glitch@users.noreply.github.com>.
  *
  * This file is part of Amaze File Utilities.
  *
@@ -95,7 +96,7 @@ abstract class AbstractMediaFileInfoOperationsFragment : Fragment() {
         }
         val progressDialogBuilder = requireContext()
             .showProcessingDialog(layoutInflater, "")
-        val summaryDialogBuilder = Utils.buildDeletePermanentlySummaryDialog(requireContext()) {
+        val summaryDialogBuilder = Utils.buildDeletePermanentlySummaryDialog(requireContext(), toDelete) {
             if (toDelete[0].extraInfo?.mediaType == MediaFileInfo.MEDIA_TYPE_APK) {
                 toDelete.forEachIndexed { _, mediaFileInfo ->
                     Utils.uninstallPackage(
@@ -117,18 +118,7 @@ abstract class AbstractMediaFileInfoOperationsFragment : Fragment() {
                 }
             }
         }
-        val summaryDialog = summaryDialogBuilder.create()
-        summaryDialog.show()
-        getFilesViewModelObj().getMediaFileListSize(toDelete).observe(viewLifecycleOwner) {
-            sizeRaw ->
-            if (summaryDialog.isShowing) {
-                val size = Formatter.formatFileSize(requireContext(), sizeRaw)
-                summaryDialog.setMessage(
-                    resources.getString(R.string.delete_files_message)
-                        .format(toDelete.size, size)
-                )
-            }
-        }
+        summaryDialogBuilder.show()
     }
 
     /**
@@ -284,7 +274,7 @@ abstract class AbstractMediaFileInfoOperationsFragment : Fragment() {
         }
         val progressDialogBuilder = requireContext()
             .showProcessingDialog(layoutInflater, "")
-        val summaryDialogBuilder = Utils.buildDeleteSummaryDialog(requireContext()) {
+        val summaryDialogBuilder = Utils.buildDeleteSummaryDialog(requireContext(), toDelete) {
             deletePermanently ->
             val progressDialog = progressDialogBuilder.create()
             progressDialog.show()
@@ -310,17 +300,7 @@ abstract class AbstractMediaFileInfoOperationsFragment : Fragment() {
                 }
             }
         }
-        val summaryDialog = summaryDialogBuilder.create()
-        summaryDialog.show()
-        getFilesViewModelObj().getMediaFileListSize(toDelete).observe(viewLifecycleOwner) {
-            sizeRaw ->
-            if (summaryDialog.isShowing) {
-                val size = Formatter.formatFileSize(requireContext(), sizeRaw)
-                summaryDialog.findViewById<TextView>(R.id.dialog_summary)?.text =
-                    resources.getString(R.string.delete_files_temporarily_message)
-                        .format(toDelete.size, size)
-            }
-        }
+        summaryDialogBuilder.show()
     }
 
     /**
